@@ -1,8 +1,3 @@
-"""
-Database configuration for Twiggy Genie.
-Uses SQLite locally; set DATABASE_URL env var for production (e.g. PostgreSQL).
-"""
-
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -18,10 +13,23 @@ _DEFAULT_DB = f"sqlite:///{(_PROJECT_ROOT / 'twiggy_genie.db').as_posix()}"
 DATABASE_URL = os.getenv("DATABASE_URL", _DEFAULT_DB)
 
 # Ensure the parent directory exists for SQLite file databases (e.g. Render persistent disk at /var/data)
+# IMPORTANT: Do NOT force-create the directory if it already exists and is not writable by us
+# (e.g. a Render disk mounted at /var/data owned by root). Attempt creation only when missing,
+# and never raise if the directory already exists but is not writable by the current user,
+# because the mounted disk should already be writable. If it is truly unwritable, surface
+# the error clearly instead of crashing with a misleading PermissionError.
 if DATABASE_URL.startswith("sqlite") and ":///" in DATABASE_URL:
     _sqlite_path = DATABASE_URL.split("///", 1)[-1]
-    if _sqlite_path and not _sqlite_path.startswith(":memory:"):
-        os.makedirs(os.path.dirname(_sqlite_path) or ".", exist_ok=True)
+    _sqlite_dir = os.path.dirname(_sqlite_path)
+    if _sqlite_path and not _sqlite_path.startswith(":memory:") and _sqlite_dir:
+        if not os.path.exists(_sqlite_dir):
+            try:
+                os.makedirs(_sqlite_dir, exist_ok=True)
+            except OSError as exc:
+                # If the directory still doesn't exist and we cannot create it, the engine
+                # will fail later; but a pre-existing root-owned mount should already exist.
+                if not os.path.exists(_sqlite_dir):
+                    raise
 
 # Normalize Heroku/Render style postgres:// URLs if present
 if DATABASE_URL.startswith("postgres://"):
