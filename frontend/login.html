@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – Twiggy Genie</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon">🧞</div>
+        <div class="logo-text">
+          <h1>Twiggy Genie</h1>
+          <span>AI-Powered Food Ordering</span>
+        </div>
+      </div>
+
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-sub">Sign in to continue ordering food with your AI assistant</p>
+
+      <div id="login-error" class="alert alert-danger" style="display:none;"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" type="email" id="email" name="email"
+            placeholder="you@example.com" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" id="password" name="password"
+            placeholder="••••••••" required autocomplete="current-password">
+        </div>
+
+        <button class="btn btn-primary btn-full" type="submit">Login</button>
+      </form>
+
+      <div class="auth-link">
+        Don't have an account? <a href="register.html">Create one</a>
+      </div>
+
+      <!-- Demo credentials hint -->
+      <div style="margin-top:20px; padding:12px; background:var(--primary-light); border-radius:8px; font-size:0.8rem;">
+        <strong>🧪 For evaluation:</strong> Use
+        <code>POST /api/eval/token</code> to get a token automatically.
+        <br>
+        Or register above with any email/password.
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

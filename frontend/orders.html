@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders – Twiggy Genie</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { background: var(--bg); }
+    .top-bar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .top-bar a { color: var(--primary); font-size: 0.9rem; font-weight: 600; }
+    .orders-container { max-width: 700px; margin: 0 auto; padding: 24px; }
+    .order-detail { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+    .order-items-preview { font-size: 0.82rem; margin-top: 8px; color: var(--text); }
+    .status-timeline {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .tl-step {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--border);
+      color: var(--text-muted);
+    }
+    .tl-step.done { background: #dcfce7; color: #166534; }
+    .tl-step.current { background: var(--primary); color: #fff; font-weight: 600; }
+    .tl-step.cancelled { background: #fee2e2; color: #991b1b; }
+    .tl-arrow { color: var(--text-muted); font-size: 0.7rem; }
+    .order-actions { display: flex; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="index.html">← Back to Genie</a>
+    <h2>📦 My Orders</h2>
+  </div>
+
+  <div class="orders-container">
+    <div id="orders-loading" style="text-align:center;padding:40px;color:var(--text-muted);">
+      <span class="spinner dark"></span> Loading orders…
+    </div>
+    <div id="orders-empty" style="display:none;text-align:center;padding:40px;color:var(--text-muted);">
+      <div style="font-size:3rem;opacity:0.3;">📦</div>
+      <p>No orders yet. Start chatting with Genie to place your first order!</p>
+      <a href="index.html" class="btn btn-primary" style="margin-top:12px;display:inline-flex;">
+        🧞 Chat with Genie
+      </a>
+    </div>
+    <div id="orders-list"></div>
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script type="module">
+    import { Orders, escapeHtml, isLoggedIn } from "./js/api.js";
+
+    if (!isLoggedIn()) window.location.href = "/login.html";
+
+    const STATUSES = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+
+    function statusIndex(s) { return STATUSES.indexOf(s); }
+
+    function renderTimeline(order) {
+      if (order.status === "CANCELLED") {
+        return `<div class="status-timeline">
+          <span class="tl-step cancelled">❌ CANCELLED</span>
+        </div>`;
+      }
+      const current = order.status;
+      const steps = STATUSES.map((s, i) => {
+        const ci = statusIndex(current);
+        const cls = i < ci ? "done" : i === ci ? "current" : "";
+        const icons = { PLACED: "📋", ACCEPTED: "✅", PREPARING: "👨‍🍳", OUT_FOR_DELIVERY: "🛵", DELIVERED: "🏠" };
+        return `<span class="tl-step ${cls}">${icons[s]} ${s.replace(/_/g, " ")}</span>
+          ${i < STATUSES.length - 1 ? '<span class="tl-arrow">→</span>' : ""}`;
+      }).join("");
+      return `<div class="status-timeline">${steps}</div>`;
+    }
+
+    function renderOrder(order) {
+      const date = new Date(order.created_at).toLocaleString("en-IN", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+      const itemsSummary = order.items
+        .slice(0, 3)
+        .map(i => `${escapeHtml(i.dish_name)} ×${i.quantity}`)
+        .join(", ") + (order.items.length > 3 ? ` +${order.items.length - 3} more` : "");
+
+      const historyHtml = (order.status_history || []).length
+        ? `<div style="margin-top:8px;font-size:0.74rem;color:var(--text-muted);">
+            ${order.status_history.map(h =>
+              `<div>• <strong>${escapeHtml(h.status.replace(/_/g, " "))}</strong> at ${new Date(h.changed_at).toLocaleTimeString("en-IN")} ${h.note ? `— ${escapeHtml(h.note)}` : ""}</div>`
+            ).join("")}
+          </div>`
+        : "";
+
+      const canCancel = ["PLACED", "ACCEPTED"].includes(order.status);
+
+      return `
+        <div class="order-card" id="order-${order.id}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <strong>Order #${order.id}</strong>
+              <span class="order-status-badge status-${escapeHtml(order.status)}" style="margin-left:8px;">
+                ${escapeHtml(order.status.replace(/_/g, " "))}
+              </span>
+            </div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(date)}</span>
+          </div>
+
+          <div class="order-detail">
+            🍽️ ${escapeHtml(order.restaurant_name || "Restaurant")} &nbsp;·&nbsp;
+            ₹${order.total} &nbsp;·&nbsp;
+            ${order.estimated_delivery_minutes ? `🕐 ${order.estimated_delivery_minutes} min` : ""}
+          </div>
+
+          <div class="order-items-preview">${itemsSummary}</div>
+
+          ${renderTimeline(order)}
+          ${historyHtml}
+
+          <div class="order-actions">
+            <button class="btn btn-outline btn-sm"
+              onclick="window._advanceOrder(${order.id})">▶ Advance Status</button>
+            ${canCancel
+              ? `<button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;"
+                   onclick="window._cancelOrder(${order.id})">✖ Cancel</button>`
+              : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadOrders() {
+      try {
+        const orders = await Orders.list();
+        document.getElementById("orders-loading").style.display = "none";
+
+        if (!orders || orders.length === 0) {
+          document.getElementById("orders-empty").style.display = "block";
+          return;
+        }
+
+        document.getElementById("orders-list").innerHTML = orders.map(renderOrder).join("");
+      } catch (e) {
+        document.getElementById("orders-loading").innerHTML =
+          `<div class="alert alert-danger">${e.message}</div>`;
+      }
+    }
+
+    window._cancelOrder = async (orderId) => {
+      if (!confirm(`Cancel order #${orderId}?`)) return;
+      try {
+        await Orders.cancel(orderId);
+        showToast(`Order #${orderId} cancelled.`, "success");
+        loadOrders();
+      } catch (e) { showToast(e.message, "error"); }
+    };
+
+    window._advanceOrder = async (orderId) => {
+      try {
+        const result = await Orders.advance(orderId);
+        showToast(`Order #${orderId} → ${result.new_status}`, "info");
+        loadOrders();
+      } catch (e) { showToast(e.message, "error"); }
+    };
+
+    function showToast(msg, type = "info") {
+      let container = document.querySelector(".toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      const icons = { success: "✅", error: "❌", info: "ℹ️" };
+      toast.innerHTML = `${icons[type] || ""} ${msg}`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>

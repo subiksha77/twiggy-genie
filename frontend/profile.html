@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile – Twiggy Genie</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { background: var(--bg); padding: 0; }
+    .top-bar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .top-bar a { color: var(--primary); font-size: 0.9rem; font-weight: 600; }
+    .top-bar h2 { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="index.html">← Back to Genie</a>
+    <h2>My Profile</h2>
+  </div>
+
+  <div class="profile-page">
+    <div id="error-msg" class="alert alert-danger" style="display:none;"></div>
+    <div id="success-msg" class="alert alert-success" style="display:none;"></div>
+
+    <!-- Profile header -->
+    <div class="profile-header">
+      <div class="profile-avatar" id="profile-avatar">U</div>
+      <div>
+        <h2 id="profile-name">Loading…</h2>
+        <div style="color:var(--text-muted);font-size:0.85rem;" id="profile-email"></div>
+      </div>
+    </div>
+
+    <!-- Edit form -->
+    <div class="section-card">
+      <h3>⚙️ Edit Profile</h3>
+      <form id="profile-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" type="text" id="pf-name" name="name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <select class="form-control select" id="pf-city" name="city">
+              <option value="">Select city</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Hyderabad">Hyderabad</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Pune">Pune</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Delivery Address</label>
+          <input class="form-control" type="text" id="pf-address" name="delivery_address"
+            placeholder="Your delivery address">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Diet Preference</label>
+            <select class="form-control select" id="pf-diet" name="diet">
+              <option value="nonveg">Non-Vegetarian</option>
+              <option value="veg">Vegetarian</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="jain">Jain</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Default Budget (₹)</label>
+            <input class="form-control" type="number" id="pf-budget" name="default_budget"
+              min="100" placeholder="500">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Allergens
+            <span style="font-weight:400;color:var(--text-muted)">(comma-separated)</span>
+          </label>
+          <input class="form-control" type="text" id="pf-allergens"
+            placeholder="e.g. peanut, dairy, gluten">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Latitude (optional)</label>
+            <input class="form-control" type="number" id="pf-lat" name="latitude"
+              step="any" placeholder="12.9716">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Longitude (optional)</label>
+            <input class="form-control" type="number" id="pf-lng" name="longitude"
+              step="any" placeholder="77.5946">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+        <a href="index.html" class="btn btn-outline" style="margin-left:8px;">Cancel</a>
+      </form>
+    </div>
+
+    <div style="text-align:center;margin-top:12px;">
+      <button class="btn btn-outline btn-sm" id="btn-logout">🚪 Logout</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { Profile, getUser, saveAuth, logout, isLoggedIn } from "./js/api.js";
+
+    if (!isLoggedIn()) window.location.href = "/login.html";
+
+    async function loadProfile() {
+      try {
+        const user = await Profile.get();
+        // Update display
+        document.getElementById("profile-name").textContent = user.name;
+        document.getElementById("profile-email").textContent = user.email;
+        document.getElementById("profile-avatar").textContent = user.name[0].toUpperCase();
+
+        // Fill form
+        document.getElementById("pf-name").value     = user.name || "";
+        document.getElementById("pf-city").value     = user.city || "";
+        document.getElementById("pf-address").value  = user.delivery_address || "";
+        document.getElementById("pf-diet").value     = user.diet || "nonveg";
+        document.getElementById("pf-budget").value   = user.default_budget || 500;
+        document.getElementById("pf-allergens").value = (user.allergens || []).join(", ");
+        document.getElementById("pf-lat").value      = user.latitude || "";
+        document.getElementById("pf-lng").value      = user.longitude || "";
+      } catch (e) {
+        document.getElementById("error-msg").textContent = e.message;
+        document.getElementById("error-msg").style.display = "block";
+      }
+    }
+
+    document.getElementById("profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector("button[type=submit]");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner dark"></span> Saving…';
+
+      const allergenStr = document.getElementById("pf-allergens").value;
+      const allergens = allergenStr.split(",").map(a => a.trim().toLowerCase()).filter(Boolean);
+
+      const payload = {
+        name:             document.getElementById("pf-name").value.trim(),
+        city:             document.getElementById("pf-city").value,
+        delivery_address: document.getElementById("pf-address").value.trim() || null,
+        diet:             document.getElementById("pf-diet").value,
+        default_budget:   parseFloat(document.getElementById("pf-budget").value) || 500,
+        allergens,
+        latitude:         parseFloat(document.getElementById("pf-lat").value) || null,
+        longitude:        parseFloat(document.getElementById("pf-lng").value) || null,
+      };
+
+      try {
+        const updated = await Profile.update(payload);
+        const successEl = document.getElementById("success-msg");
+        successEl.textContent = "Profile updated successfully!";
+        successEl.style.display = "block";
+        setTimeout(() => successEl.style.display = "none", 3000);
+        // Update cached user
+        const token = localStorage.getItem("tg_token");
+        saveAuth(token, updated);
+      } catch (err) {
+        const errEl = document.getElementById("error-msg");
+        errEl.textContent = err.message;
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", logout);
+    loadProfile();
+  </script>
+</body>
+</html>

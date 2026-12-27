@@ -1,0 +1,626 @@
+[
+  {
+    "id": "I001",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru",
+      "budget": 300
+    },
+    "request": "I want something spicy and vegetarian under ₹300.",
+    "expected_outcome": {
+      "diet": "veg",
+      "max_price": 300,
+      "spice": "spicy"
+    }
+  },
+  {
+    "id": "I002",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Mumbai",
+      "budget": 500
+    },
+    "request": "Show me chicken biryani options in Mumbai.",
+    "expected_outcome": {
+      "cuisine": "Biryani",
+      "diet": "nonveg"
+    }
+  },
+  {
+    "id": "I003",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Delhi",
+      "budget": 400
+    },
+    "request": "Find veg food with no peanuts under ₹400 in Delhi.",
+    "expected_outcome": {
+      "diet": "veg",
+      "allergen_free": [
+        "peanut"
+      ],
+      "max_price": 400
+    }
+  },
+  {
+    "id": "I004",
+    "user_profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Pune",
+      "budget": 500
+    },
+    "request": "I need Jain-friendly food in Pune.",
+    "expected_outcome": {
+      "diet": "jain"
+    }
+  },
+  {
+    "id": "I005",
+    "user_profile": {
+      "diet": "eggetarian",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Chennai",
+      "budget": 350
+    },
+    "request": "Eggetarian meals without shellfish in Chennai.",
+    "expected_outcome": {
+      "diet": "eggetarian",
+      "allergen_free": [
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "I006",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Hyderabad",
+      "budget": 600
+    },
+    "request": "Best rated Hyderabadi biryani under ₹600.",
+    "expected_outcome": {
+      "cuisine": "Biryani",
+      "city": "Hyderabad"
+    }
+  },
+  {
+    "id": "I007",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru",
+      "budget": 200
+    },
+    "request": "Cheap vegetarian snacks under ₹200.",
+    "expected_outcome": {
+      "diet": "veg",
+      "max_price": 200
+    }
+  },
+  {
+    "id": "I008",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "nuts"
+      ],
+      "city": "Mumbai",
+      "budget": 800
+    },
+    "request": "Non-veg continental food, no nuts, budget ₹800.",
+    "expected_outcome": {
+      "cuisine": "Continental",
+      "allergen_free": [
+        "nuts"
+      ]
+    }
+  },
+  {
+    "id": "I009",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi",
+      "budget": 1000
+    },
+    "request": "Order a full vegetarian meal for dinner.",
+    "expected_outcome": {
+      "diet": "veg"
+    }
+  },
+  {
+    "id": "I010",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Chennai",
+      "budget": 400
+    },
+    "request": "Quick delivery South Indian non-veg under ₹400.",
+    "expected_outcome": {
+      "cuisine": "South Indian",
+      "max_delivery": 30
+    }
+  },
+  {
+    "id": "I011",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Pune",
+      "budget": 500
+    },
+    "request": "Veg food with no gluten in Pune.",
+    "expected_outcome": {
+      "diet": "veg",
+      "allergen_free": [
+        "gluten"
+      ]
+    }
+  },
+  {
+    "id": "I012",
+    "user_profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai",
+      "budget": 600
+    },
+    "request": "Jain thali options in Mumbai.",
+    "expected_outcome": {
+      "diet": "jain",
+      "city": "Mumbai"
+    }
+  },
+  {
+    "id": "I013",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Bengaluru",
+      "budget": 700
+    },
+    "request": "Spicy non-veg Chinese food.",
+    "expected_outcome": {
+      "cuisine": "Chinese",
+      "spice": "spicy",
+      "diet": "nonveg"
+    }
+  },
+  {
+    "id": "I014",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Hyderabad",
+      "budget": 300
+    },
+    "request": "Vegetarian dishes with no dairy.",
+    "expected_outcome": {
+      "diet": "veg",
+      "allergen_free": [
+        "dairy"
+      ]
+    }
+  },
+  {
+    "id": "I015",
+    "user_profile": {
+      "diet": "eggetarian",
+      "allergens": [],
+      "city": "Delhi",
+      "budget": 450
+    },
+    "request": "Egg dishes or veg options in Delhi.",
+    "expected_outcome": {
+      "diet": "eggetarian"
+    }
+  },
+  {
+    "id": "I016",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Chennai",
+      "budget": 500
+    },
+    "request": "Street food options in Chennai.",
+    "expected_outcome": {
+      "cuisine": "Street Food"
+    }
+  },
+  {
+    "id": "I017",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai",
+      "budget": 250
+    },
+    "request": "Quick vegetarian breakfast options.",
+    "expected_outcome": {
+      "diet": "veg",
+      "max_price": 250
+    }
+  },
+  {
+    "id": "I018",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "fish"
+      ],
+      "city": "Bengaluru",
+      "budget": 600
+    },
+    "request": "Non-veg food with no fish under ₹600.",
+    "expected_outcome": {
+      "allergen_free": [
+        "fish"
+      ]
+    }
+  },
+  {
+    "id": "I019",
+    "user_profile": {
+      "diet": "jain",
+      "allergens": [
+        "nuts"
+      ],
+      "city": "Pune",
+      "budget": 400
+    },
+    "request": "Jain food with no nuts in Pune.",
+    "expected_outcome": {
+      "diet": "jain",
+      "allergen_free": [
+        "nuts"
+      ]
+    }
+  },
+  {
+    "id": "I020",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi",
+      "budget": 800
+    },
+    "request": "Mughlai vegetarian dishes in Delhi.",
+    "expected_outcome": {
+      "cuisine": "Mughlai",
+      "diet": "veg"
+    }
+  },
+  {
+    "id": "I021",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Hyderabad",
+      "budget": 300
+    },
+    "request": "Cheap non-veg under ₹300 in Hyderabad.",
+    "expected_outcome": {
+      "max_price": 300,
+      "diet": "nonveg"
+    }
+  },
+  {
+    "id": "I022",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Chennai",
+      "budget": 350
+    },
+    "request": "Vegetarian food with no eggs in Chennai.",
+    "expected_outcome": {
+      "diet": "veg",
+      "allergen_free": [
+        "egg"
+      ]
+    }
+  },
+  {
+    "id": "I023",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Bengaluru",
+      "budget": 1000
+    },
+    "request": "Premium dining options with high rating.",
+    "expected_outcome": {
+      "min_rating": 4.5
+    }
+  },
+  {
+    "id": "I024",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Mumbai",
+      "budget": 500
+    },
+    "request": "Veg Italian food no peanuts.",
+    "expected_outcome": {
+      "cuisine": "Italian",
+      "diet": "veg",
+      "allergen_free": [
+        "peanut"
+      ]
+    }
+  },
+  {
+    "id": "I025",
+    "user_profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Hyderabad",
+      "budget": 300
+    },
+    "request": "Jain snacks under ₹300.",
+    "expected_outcome": {
+      "diet": "jain",
+      "max_price": 300
+    }
+  },
+  {
+    "id": "I026",
+    "user_profile": {
+      "diet": "eggetarian",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Delhi",
+      "budget": 400
+    },
+    "request": "Eggetarian meals without dairy in Delhi.",
+    "expected_outcome": {
+      "diet": "eggetarian",
+      "allergen_free": [
+        "dairy"
+      ]
+    }
+  },
+  {
+    "id": "I027",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Pune",
+      "budget": 600
+    },
+    "request": "Best rated non-veg restaurant in Pune.",
+    "expected_outcome": {
+      "diet": "nonveg",
+      "min_rating": 4.0
+    }
+  },
+  {
+    "id": "I028",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai",
+      "budget": 300
+    },
+    "request": "Mild spice vegetarian food under ₹300.",
+    "expected_outcome": {
+      "diet": "veg",
+      "spice": "mild",
+      "max_price": 300
+    }
+  },
+  {
+    "id": "I029",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Bengaluru",
+      "budget": 500
+    },
+    "request": "Non-veg without shellfish in Bengaluru.",
+    "expected_outcome": {
+      "allergen_free": [
+        "shellfish"
+      ]
+    }
+  },
+  {
+    "id": "I030",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai",
+      "budget": 400
+    },
+    "request": "South Indian veg under ₹400 in Mumbai.",
+    "expected_outcome": {
+      "cuisine": "South Indian",
+      "diet": "veg",
+      "max_price": 400
+    }
+  },
+  {
+    "id": "I031",
+    "user_profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Delhi",
+      "budget": 600
+    },
+    "request": "Jain food with no gluten in Delhi.",
+    "expected_outcome": {
+      "diet": "jain",
+      "allergen_free": [
+        "gluten"
+      ]
+    }
+  },
+  {
+    "id": "I032",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Hyderabad",
+      "budget": 800
+    },
+    "request": "Kerala cuisine in Hyderabad.",
+    "expected_outcome": {
+      "cuisine": "Kerala",
+      "city": "Hyderabad"
+    }
+  },
+  {
+    "id": "I033",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [
+        "nuts"
+      ],
+      "city": "Pune",
+      "budget": 350
+    },
+    "request": "Veg desserts with no nuts.",
+    "expected_outcome": {
+      "cuisine": "Desserts",
+      "diet": "veg",
+      "allergen_free": [
+        "nuts"
+      ]
+    }
+  },
+  {
+    "id": "I034",
+    "user_profile": {
+      "diet": "eggetarian",
+      "allergens": [],
+      "city": "Chennai",
+      "budget": 600
+    },
+    "request": "Egg or veg Italian food in Chennai.",
+    "expected_outcome": {
+      "cuisine": "Italian",
+      "diet": "eggetarian"
+    }
+  },
+  {
+    "id": "I035",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Bengaluru",
+      "budget": 400
+    },
+    "request": "Fast delivery non-veg within 25 minutes.",
+    "expected_outcome": {
+      "max_delivery": 25,
+      "diet": "nonveg"
+    }
+  },
+  {
+    "id": "I036",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [
+        "sesame"
+      ],
+      "city": "Mumbai",
+      "budget": 500
+    },
+    "request": "Veg Mediterranean no sesame in Mumbai.",
+    "expected_outcome": {
+      "cuisine": "Mediterranean",
+      "diet": "veg",
+      "allergen_free": [
+        "sesame"
+      ]
+    }
+  },
+  {
+    "id": "I037",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Delhi",
+      "budget": 1200
+    },
+    "request": "High-end Continental dinner in Delhi.",
+    "expected_outcome": {
+      "cuisine": "Continental",
+      "price_range": "premium"
+    }
+  },
+  {
+    "id": "I038",
+    "user_profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Chennai",
+      "budget": 400
+    },
+    "request": "Jain-friendly Gujarati food.",
+    "expected_outcome": {
+      "cuisine": "Gujarati",
+      "diet": "jain"
+    }
+  },
+  {
+    "id": "I039",
+    "user_profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Hyderabad",
+      "budget": 500
+    },
+    "request": "Veg Hyderabadi biryani options.",
+    "expected_outcome": {
+      "cuisine": "Biryani",
+      "diet": "veg",
+      "city": "Hyderabad"
+    }
+  },
+  {
+    "id": "I040",
+    "user_profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "peanut",
+        "shellfish"
+      ],
+      "city": "Pune",
+      "budget": 700
+    },
+    "request": "Non-veg Thai food no peanuts no shellfish in Pune.",
+    "expected_outcome": {
+      "cuisine": "Thai",
+      "allergen_free": [
+        "peanut",
+        "shellfish"
+      ]
+    }
+  }
+]

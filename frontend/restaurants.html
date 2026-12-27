@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Restaurants – Twiggy Genie</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { background: var(--bg); }
+    .top-bar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .top-bar-left { display: flex; align-items: center; gap: 16px; }
+    .top-bar a { color: var(--primary); font-size: 0.9rem; font-weight: 600; }
+    .discover-container { max-width: 1180px; margin: 0 auto; padding: 24px; }
+    .filters-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 2fr repeat(5, 1fr) auto;
+      gap: 10px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 960px) {
+      .filters-bar { grid-template-columns: 1fr 1fr; }
+    }
+    .restaurant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .rest-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+    }
+    .rest-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+    .rest-banner {
+      height: 110px;
+      background: linear-gradient(135deg, #ff6b35, #ffb703);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 12px 14px;
+      color: #fff;
+    }
+    .rest-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.45);
+    }
+    .rest-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .rest-name { font-weight: 700; font-size: 1rem; }
+    .rest-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .rest-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .menu-dish {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+    .dish-info { flex: 1; }
+    .dish-name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .dish-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <a href="index.html">← Back to Genie Chat</a>
+      <h2>🍽️ Browse Restaurants</h2>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <a href="orders.html">📦 My Orders</a>
+      <a href="profile.html">👤 Profile</a>
+      <span id="nav-cart-badge" class="diet-badge">🛒 0 items</span>
+    </div>
+  </div>
+
+  <div class="discover-container">
+    <div class="filters-bar">
+      <input class="form-control" id="f-q" placeholder="Search restaurant or cuisine…">
+      <select class="form-control select" id="f-city">
+        <option value="">All cities</option>
+        <option value="Bengaluru">Bengaluru</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Pune">Pune</option>
+      </select>
+      <select class="form-control select" id="f-price">
+        <option value="">Any price</option>
+        <option value="budget">Budget</option>
+        <option value="mid">Mid-range</option>
+        <option value="premium">Premium</option>
+      </select>
+      <select class="form-control select" id="f-rating">
+        <option value="">Any rating</option>
+        <option value="4.5">4.5★+</option>
+        <option value="4.0">4.0★+</option>
+        <option value="3.5">3.5★+</option>
+      </select>
+      <input class="form-control" id="f-eta" type="number" min="10" max="120" placeholder="Max ETA (min)">
+      <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;white-space:nowrap;">
+        <input type="checkbox" id="f-veg"> Veg only
+      </label>
+      <button class="btn btn-primary" id="btn-search">Search</button>
+    </div>
+
+    <div id="results-meta" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;"></div>
+    <div id="restaurant-grid" class="restaurant-grid"></div>
+  </div>
+
+  <!-- Menu Modal -->
+  <div id="menu-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:var(--card-bg);border-radius:16px;padding:24px;max-width:620px;width:100%;max-height:85vh;overflow-y:auto;position:relative;">
+      <button id="menu-close" style="position:absolute;top:12px;right:16px;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text-muted);">×</button>
+      <h3 id="menu-title" style="margin-bottom:4px;">Menu</h3>
+      <div id="menu-sub" style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;"></div>
+      <div id="menu-list"></div>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script type="module">
+    import { Restaurants, Cart, escapeHtml, isLoggedIn } from "./js/api.js";
+
+    if (!isLoggedIn()) window.location.href = "/login.html";
+
+    function toast(msg, type = "info") {
+      const container = document.querySelector(".toast-container");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    async function updateCartBadge() {
+      try {
+        const cart = await Cart.get();
+        document.getElementById("nav-cart-badge").textContent =
+          `🛒 ${cart.item_count} items · ₹${cart.total}`;
+      } catch {}
+    }
+
+    async function loadRestaurants() {
+      const params = {
+        q: document.getElementById("f-q").value.trim() || null,
+        city: document.getElementById("f-city").value || null,
+        price_range: document.getElementById("f-price").value || null,
+        min_rating: document.getElementById("f-rating").value || null,
+        max_delivery_eta: document.getElementById("f-eta").value || null,
+        vegetarian_only: document.getElementById("f-veg").checked ? true : null,
+        is_open: true,
+        page_size: 40,
+      };
+      const grid = document.getElementById("restaurant-grid");
+      grid.innerHTML = `<div style="color:var(--text-muted);">Loading restaurants…</div>`;
+      try {
+        const data = await Restaurants.list(params);
+        document.getElementById("results-meta").textContent =
+          `Showing ${data.items.length} of ${data.total} open restaurants`;
+        if (!data.items.length) {
+          grid.innerHTML = `<div style="color:var(--text-muted);">No matching restaurants found.</div>`;
+          return;
+        }
+        grid.innerHTML = data.items.map(r => `
+          <div class="rest-card">
+            <div class="rest-banner">
+              <span class="rest-badge">${escapeHtml(r.id)}</span>
+              <span class="rest-badge">★ ${r.rating}</span>
+            </div>
+            <div class="rest-body">
+              <div class="rest-name">${escapeHtml(r.name)}</div>
+              <div class="rest-meta">${escapeHtml(r.cuisine)} · ${escapeHtml(r.city)}</div>
+              <div class="rest-meta">
+                ${r.has_veg ? "🌿 Veg available · " : ""}
+                ${escapeHtml(r.price_range)} · Delivery ₹${r.delivery_charge}
+              </div>
+              <div class="rest-footer">
+                <span>🕐 ${r.estimated_delivery_minutes ?? r.prep_time_minutes} min</span>
+                <button class="btn btn-primary btn-sm" onclick="window._openMenu('${escapeHtml(r.id)}', '${escapeHtml(r.name).replace(/'/g, "&#39;")}')">
+                  View Menu
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        grid.innerHTML = `<div class="alert alert-danger">${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    window._openMenu = async (id, name) => {
+      const modal = document.getElementById("menu-modal");
+      const list = document.getElementById("menu-list");
+      document.getElementById("menu-title").textContent = `${name} (${id})`;
+      document.getElementById("menu-sub").textContent = "Filtered automatically by your diet and allergen profile.";
+      list.innerHTML = "Loading menu…";
+      modal.style.display = "flex";
+      try {
+        const dishes = await Restaurants.menu(id, { apply_user_filters: true, sort_by_rating: true });
+        if (!dishes.length) {
+          list.innerHTML = `<p style="color:var(--text-muted);">No dishes match your dietary & allergen profile at this restaurant.</p>`;
+          return;
+        }
+        list.innerHTML = dishes.map(d => `
+          <div class="menu-dish">
+            <div class="dish-info">
+              <div class="dish-name">
+                <span class="veg-dot ${escapeHtml(d.veg_type)}"></span>
+                ${escapeHtml(d.name)}
+                ${d.is_jain_friendly ? '<span class="diet-badge" style="padding:1px 6px;font-size:0.68rem;">Jain</span>' : ""}
+              </div>
+              <div class="dish-meta">
+                ₹${d.price} · ${escapeHtml(d.spice_level)} · ★ ${d.rating} · ${d.prep_time_minutes} min prep
+                ${(d.allergens && d.allergens.length) ? `· Allergens: ${escapeHtml(d.allergens.join(", "))}` : "· Allergen info unavailable"}
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="window._addDish('${escapeHtml(d.id)}')">+ Add</button>
+          </div>
+        `).join("");
+      } catch (e) {
+        list.innerHTML = `<div class="alert alert-danger">${escapeHtml(e.message)}</div>`;
+      }
+    };
+
+    window._addDish = async (dishId) => {
+      try {
+        await Cart.add(dishId, 1);
+        toast(`Added ${dishId} to cart!`, "success");
+        updateCartBadge();
+      } catch (e) {
+        toast(e.message, "error");
+      }
+    };
+
+    document.getElementById("menu-close").addEventListener("click", () => {
+      document.getElementById("menu-modal").style.display = "none";
+    });
+    document.getElementById("btn-search").addEventListener("click", loadRestaurants);
+    document.getElementById("f-q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadRestaurants();
+    });
+
+    updateCartBadge();
+    loadRestaurants();
+  </script>
+</body>
+</html>

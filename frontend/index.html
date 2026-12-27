@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twiggy Genie – AI Food Ordering</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ══════════════════ SIDEBAR ══════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🧞</div>
+      <div>
+        <div class="logo-text">Twiggy Genie</div>
+        <div class="logo-sub">AI Food Assistant</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu</div>
+
+      <button class="nav-btn active" id="btn-new-chat">
+        <span class="nav-icon">✨</span> New Chat
+      </button>
+
+      <button class="nav-btn" id="btn-restaurants">
+        <span class="nav-icon">🍽️</span> Browse Restaurants
+      </button>
+
+      <div class="nav-section-label">Account</div>
+
+      <button class="nav-btn" id="btn-my-orders">
+        <span class="nav-icon">📦</span> My Orders
+      </button>
+
+      <button class="nav-btn" id="btn-profile">
+        <span class="nav-icon">👤</span> My Profile
+      </button>
+
+      <div class="nav-section-label">Recent suggestions</div>
+
+      <button class="nav-btn chip" data-msg="Show me vegetarian options under ₹300">
+        <span class="nav-icon">🌿</span> Veg under ₹300
+      </button>
+      <button class="nav-btn chip" data-msg="I want spicy chicken biryani">
+        <span class="nav-icon">🍗</span> Spicy Biryani
+      </button>
+      <button class="nav-btn chip" data-msg="Something fast, delivery in 20 minutes">
+        <span class="nav-icon">⚡</span> Fast delivery
+      </button>
+      <button class="nav-btn chip" data-msg="Jain-friendly food options">
+        <span class="nav-icon">🕉️</span> Jain options
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="user-initials">U</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-display">Loading…</div>
+          <div class="user-diet" id="user-diet-display">nonveg</div>
+        </div>
+      </div>
+      <button class="nav-btn" id="btn-logout" style="margin-top:8px;">
+        <span class="nav-icon">🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════════ MAIN CHAT ══════════════════ -->
+  <main class="main-area">
+    <div class="chat-header">
+      <div>
+        <h2>🧞 Twiggy Genie</h2>
+        <div class="header-sub">Your AI-powered food ordering assistant</div>
+      </div>
+      <span class="diet-badge" id="diet-badge">🌿 veg</span>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+
+      <!-- Welcome screen (shown when no messages yet) -->
+      <div class="chat-welcome" id="chat-welcome">
+        <div class="welcome-icon">🧞</div>
+        <h3>Hi! I'm Twiggy Genie</h3>
+        <p>Tell me what you'd like to eat. I'll find the best options matching your diet, budget, and taste!</p>
+
+        <div class="suggestion-chips">
+          <button class="chip" data-msg="I want something spicy vegetarian under ₹300 that arrives in 30 minutes">
+            🌶️ Spicy veg under ₹300
+          </button>
+          <button class="chip" data-msg="Show me chicken biryani options in my city">
+            🍗 Chicken Biryani
+          </button>
+          <button class="chip" data-msg="I'm craving something sweet, what desserts are available?">
+            🍰 Desserts
+          </button>
+          <button class="chip" data-msg="Find me South Indian food with no peanuts">
+            🥣 South Indian, no peanuts
+          </button>
+          <button class="chip" data-msg="Show my recent orders">
+            📦 My orders
+          </button>
+          <button class="chip" data-msg="What Jain-friendly options do you have?">
+            🕉️ Jain options
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="chat-input-area">
+      <div class="chat-input-box">
+        <textarea
+          id="chat-input"
+          placeholder="Ask me anything about food… e.g. 'Order something spicy under ₹300 that arrives in 30 minutes, no peanuts'"
+          rows="1"
+        ></textarea>
+        <button class="send-btn" id="send-btn" title="Send">➤</button>
+      </div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:6px;padding:0 4px;">
+        Press Enter to send · Shift+Enter for new line
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════════════ CART PANEL ══════════════════ -->
+  <aside class="cart-panel">
+    <div class="cart-header">
+      <div>
+        <h3>🛒 Your Cart</h3>
+        <div style="font-size:0.75rem;color:var(--text-muted);" id="cart-restaurant"></div>
+      </div>
+      <span class="cart-count" id="cart-count">0</span>
+    </div>
+
+    <div class="cart-items" id="cart-items">
+      <!-- Items rendered by cart.js -->
+    </div>
+
+    <div class="cart-empty" id="cart-empty" style="display:flex;">
+      <div class="empty-icon">🛒</div>
+      <p>Your cart is empty.<br>Ask Genie to add items!</p>
+    </div>
+
+    <div class="cart-footer" id="cart-footer" style="display:none;">
+      <div class="cart-line">
+        <span>Subtotal</span>
+        <span id="cart-subtotal">₹0</span>
+      </div>
+      <div class="cart-line">
+        <span>Delivery</span>
+        <span id="cart-delivery">Free</span>
+      </div>
+      <div class="cart-line total">
+        <span>Total</span>
+        <span id="cart-total">₹0</span>
+      </div>
+      <div class="cart-actions">
+        <button class="btn btn-primary btn-full" id="btn-preview">🧾 Preview Order</button>
+        <button class="btn btn-outline btn-full btn-sm" id="btn-clear-cart">Clear Cart</button>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- ══════════════════ PREVIEW MODAL ══════════════════ -->
+<div id="preview-modal" style="
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.5); z-index:1000;
+  align-items:center; justify-content:center; padding:20px;
+">
+  <div style="
+    background:var(--card-bg); border-radius:16px;
+    padding:28px; max-width:480px; width:100%;
+    max-height:90vh; overflow-y:auto;
+    position:relative;
+  ">
+    <button id="modal-close" style="
+      position:absolute; top:12px; right:16px;
+      background:none; border:none; font-size:1.4rem;
+      cursor:pointer; color:var(--text-muted);
+    ">×</button>
+    <div id="preview-body">Loading preview…</div>
+    <div style="display:flex;gap:10px;margin-top:20px;">
+      <button class="btn btn-primary" style="flex:1;" id="btn-place-order">
+        ✅ Confirm & Place Order
+      </button>
+      <button class="btn btn-outline" id="modal-close-btn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+
+<script type="module" src="js/chat.js"></script>
+<script>
+  // Extra close handler for modal
+  document.getElementById("modal-close-btn")?.addEventListener("click", () => {
+    document.getElementById("preview-modal").style.display = "none";
+  });
+</script>
+
+</body>
+</html>
