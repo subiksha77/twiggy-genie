@@ -42,6 +42,28 @@ _official_mcp_app = get_mcp_asgi_app()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Run the official MCP SDK Streamable HTTP session manager inside FastAPI's lifespan."""
+    # Auto-seed the database if empty. This is required on Vercel/serverless
+    # (build-time seeding needs runtime env vars, so we seed at startup instead).
+    try:
+        from app.database import SessionLocal
+        from app.models import Restaurant
+        db = SessionLocal()
+        try:
+            if db.query(Restaurant).count() == 0:
+                import os, sys
+                backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                if backend_dir not in sys.path:
+                    sys.path.insert(0, backend_dir)
+                import seed
+                seed.create_tables()
+                seed.seed_restaurants(db)
+                seed.seed_dishes(db)
+                db.commit()
+                print("Auto-seeded database on first startup.")
+        finally:
+            db.close()
+    except Exception:
+        pass
     if _official_mcp_app is not None and mcp is not None and hasattr(mcp, "session_manager"):
         async with mcp.session_manager.run():
             yield
