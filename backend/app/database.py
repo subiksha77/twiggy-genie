@@ -17,6 +17,12 @@ load_dotenv(_PROJECT_ROOT / ".env")
 _DEFAULT_DB = f"sqlite:///{(_PROJECT_ROOT / 'twiggy_genie.db').as_posix()}"
 DATABASE_URL = os.getenv("DATABASE_URL", _DEFAULT_DB)
 
+# Ensure the parent directory exists for SQLite file databases (e.g. Render persistent disk at /var/data)
+if DATABASE_URL.startswith("sqlite") and ":///" in DATABASE_URL:
+    _sqlite_path = DATABASE_URL.split("///", 1)[-1]
+    if _sqlite_path and not _sqlite_path.startswith(":memory:"):
+        os.makedirs(os.path.dirname(_sqlite_path) or ".", exist_ok=True)
+
 # Normalize Heroku/Render style postgres:// URLs if present
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
